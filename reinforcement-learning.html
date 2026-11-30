@@ -9,15 +9,23 @@
   <link rel="alternate" hreflang="en" href="https://lomuspg.github.io/blog/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/katex.min.css">
-  <link rel="stylesheet" href="/assets/blog.css?v=article-editions">
+  <link rel="stylesheet" href="/assets/blog.css?v=blog-theme">
   <script>try { if (localStorage.getItem('notes-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
+  <script src="/assets/profile.js?v=20261117b" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#notes">跳至正文</a>
   <header class="blog-header">
     <div class="blog-header-inner">
       <a class="blog-brand" href="/blog/">ACCIO</a>
-      <nav aria-label="Site"><a href="/">Home</a><a href="/research/">Research</a></nav>
+      <nav aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/research/">Research</a>
+        <button class="theme-toggle blog-theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+        </button>
+      </nav>
     </div>
   </header>
   <div class="blog-layout">

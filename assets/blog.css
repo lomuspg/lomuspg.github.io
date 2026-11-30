@@ -90,10 +90,43 @@ a {
 
 .blog-header nav {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.25rem clamp(0.9rem, 3vw, 2rem);
   font-size: 0.9rem;
 }
+
+.blog-theme-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.blog-theme-toggle:hover { background: rgb(255 255 255 / 16%); }
+.blog-theme-toggle:focus-visible { outline-color: var(--bar-text); }
+
+.blog-theme-toggle svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blog-theme-toggle .sun-icon,
+:root[data-theme="dark"] .blog-theme-toggle .moon-icon { display: none; }
+
+:root[data-theme="dark"] .blog-theme-toggle .sun-icon { display: block; }
 
 .blog-layout {
   display: grid;
