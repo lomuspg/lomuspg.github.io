@@ -9,7 +9,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://lomuspg.github.io/reinforcement-learning.html">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/katex.min.css">
-  <link rel="stylesheet" href="/assets/blog.css?v=wiki-layout">
+  <link rel="stylesheet" href="/assets/blog.css?v=article-editions">
   <script>try { if (localStorage.getItem('notes-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 </head>
 <body>
@@ -22,7 +22,7 @@
   </header>
   <div class="blog-layout">
     <aside class="collection-sidebar"><nav class="collection-nav" aria-label="Collections"><ul class="collection-list">
-      <li><h2 class="collection-name">English Blog</h2>
+      <li><h2 class="collection-name">Daily English Reading</h2>
         <ul>
           <li><a href="/blog/day1/" lang="en">Science Has No Borders. Power Does.</a></li>
         </ul>
@@ -30,13 +30,12 @@
       <li><h2 class="collection-name">Fundamentals</h2>
         <ul>
           <li><a href="/blog/" lang="en" aria-current="page">Three Building Blocks of Reinforcement Learning</a></li>
-          <li><a href="/reinforcement-learning.html" lang="zh-CN">强化学习的三条主线</a></li>
         </ul>
       </li>
     </ul></nav></aside>
     <main class="blog-main">
       <details class="mobile-collections"><summary>Collections</summary><nav class="collection-nav" aria-label="Collections"><ul class="collection-list">
-      <li><h2 class="collection-name">English Blog</h2>
+      <li><h2 class="collection-name">Daily English Reading</h2>
         <ul>
           <li><a href="/blog/day1/" lang="en">Science Has No Borders. Power Does.</a></li>
         </ul>
@@ -44,12 +43,12 @@
       <li><h2 class="collection-name">Fundamentals</h2>
         <ul>
           <li><a href="/blog/" lang="en" aria-current="page">Three Building Blocks of Reinforcement Learning</a></li>
-          <li><a href="/reinforcement-learning.html" lang="zh-CN">强化学习的三条主线</a></li>
         </ul>
       </li>
     </ul></nav></details>
       <article class="blog-article" id="notes" tabindex="-1">
         <h1>Three Building Blocks of Reinforcement Learning</h1>
+        <nav class="article-languages" aria-label="Article language"><a href="/blog/" lang="en" hreflang="en" aria-current="page">English</a><a href="/reinforcement-learning.html" lang="zh-CN" hreflang="zh-CN">中文</a></nav>
         <details class="mobile-chapters"><summary>Contents</summary><nav class="chapter-nav" aria-label="Contents"><ul><li><a href="#section-1">Learning state values</a><ul><li><a href="#section-1-1">The Bellman equation</a></li><li><a href="#section-1-2">Dynamic programming</a></li><li><a href="#section-1-3">Monte Carlo</a></li><li><a href="#section-1-4">Temporal-difference learning</a></li></ul></li><li><a href="#section-6">Learning action values</a><ul><li><a href="#section-6-1">From state values to action choices</a></li><li><a href="#section-6-2">SARSA</a></li><li><a href="#section-6-3">Q-learning</a></li><li><a href="#section-6-4">DQN and Double DQN</a></li></ul></li><li><a href="#section-13">Learning policies</a><ul><li><a href="#section-13-1">Policy gradients and REINFORCE</a></li><li><a href="#section-13-2">Baselines and advantage</a></li><li><a href="#section-13-3">Actor-critic</a></li><li><a href="#section-13-4">Proximal policy optimization</a></li><li><a href="#section-13-5">Deterministic policies and continuous actions</a></li></ul></li><li><a href="#section-19">How the three approaches fit together</a><ul><li><a href="#section-19-1">AlphaGo Zero: policy, value, and search</a></li></ul></li><li><a href="#section-21">Summary</a></li></ul></nav></details>
 <p>A delivery robot reaches a junction. The short route usually saves time, but it can become blocked. The long route costs more time up front and is more predictable. The robot needs to compare the consequences of its choices over the rest of the journey. The reward from the next step alone gives it too little information to choose well.</p>
 <p>In reinforcement learning, the agent's decision rule is called a <strong>policy</strong>. Its <strong>return</strong> is the total discounted reward from a given time onward. Write <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">S_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></eq> and <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">A_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></eq> for the state and action at time <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></eq>, and <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">R_{t+1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></eq> for the reward the environment gives after the action. For discount factor <eq><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span></span></span></span></eq>,</p>

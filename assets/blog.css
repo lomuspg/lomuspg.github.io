@@ -205,6 +205,30 @@ a {
   text-wrap: balance;
 }
 
+.article-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.article-languages a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  text-decoration: none;
+}
+
+.article-languages a:hover,
+.article-languages a[aria-current="page"] { text-decoration: underline; }
+
+.article-languages a[aria-current="page"] {
+  color: var(--heading);
+  font-weight: 650;
+  text-decoration-thickness: 0.12em;
+}
+
 .blog-article h2 {
   margin: 2.65rem 0 0.95rem;
   padding-bottom: 0.4rem;
@@ -346,6 +370,7 @@ a {
   .chapter-sidebar,
   .mobile-collections,
   .mobile-chapters,
+  .article-languages,
   .skip-link { display: none; }
 
   .blog-layout { display: block; padding: 0; }

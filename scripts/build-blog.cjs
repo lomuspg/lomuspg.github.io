@@ -13,7 +13,6 @@ const english = {
   description: 'How reinforcement learning agents learn state values, action values, and policies.',
   language: 'en',
   legacyAnchors: [1, 6, 13, 19, 21],
-  alternate: '/reinforcement-learning.html',
 };
 const chinese = {
   url: '/reinforcement-learning.html',
@@ -21,8 +20,6 @@ const chinese = {
   source: 'reinforcement-learning-fundamentals.md',
   description: '价值函数、动作价值与策略的训练方法。',
   language: 'zh-CN',
-  navTitle: '强化学习的三条主线',
-  alternate: '/blog/',
 };
 const reading = {
   url: '/blog/day1/',
@@ -41,9 +38,10 @@ const reading = {
   attachment: '/english/day1.pdf',
 };
 const collections = [
-  { title: 'English Blog', posts: [reading] },
-  { title: 'Fundamentals', posts: [english, chinese] },
+  { title: 'Daily English Reading', articles: [{ editions: [reading] }] },
+  { title: 'Fundamentals', articles: [{ editions: [english, chinese] }] },
 ];
+const languageNames = { en: 'English', 'zh-CN': '中文' };
 
 const md = new MarkdownIt().use(texmath, {
   engine: katex,
@@ -118,11 +116,22 @@ function prepare(post) {
 function collectionNavigation(current) {
   return `<nav class="collection-nav" aria-label="Collections"><ul class="collection-list">${collections.map(collection => `
       <li><h2 class="collection-name">${escape(collection.title)}</h2>
-        <ul>${collection.posts.map(post => `
-          <li><a href="${post.url}" lang="${post.language}"${post === current ? ' aria-current="page"' : ''}>${escape(post.navTitle ?? post.title)}</a></li>`).join('')}
+        <ul>${collection.articles.map(({ editions }) => {
+          const active = editions.includes(current);
+          const [first] = editions;
+          return `
+          <li><a href="${active ? current.url : first.url}" lang="${first.language}"${active ? ' aria-current="page"' : ''}>${escape(first.title)}</a></li>`;
+        }).join('')}
         </ul>
       </li>`).join('')}
     </ul></nav>`;
+}
+
+function editionNavigation(editions, current) {
+  if (editions.length < 2) return '';
+  const label = current.language === 'zh-CN' ? '文章语言' : 'Article language';
+  return `        <nav class="article-languages" aria-label="${label}">${editions.map(edition =>
+    `<a href="${edition.url}" lang="${edition.language}" hreflang="${edition.language}"${edition === current ? ' aria-current="page"' : ''}>${languageNames[edition.language]}</a>`).join('')}</nav>\n`;
 }
 
 function chapterNavigation(chapters, label) {
@@ -131,11 +140,13 @@ function chapterNavigation(chapters, label) {
   return `<nav class="chapter-nav" aria-label="${label}">${render(chapters)}</nav>`;
 }
 
-function page(post) {
+function page(post, editions) {
   const inChinese = post.language === 'zh-CN';
   const contents = inChinese ? '目录' : 'Contents';
   const collectionLinks = collectionNavigation(post);
   const chapterLinks = chapterNavigation(post.chapters, contents);
+  const alternateLinks = editions.filter(edition => edition !== post).map(edition =>
+    `  <link rel="alternate" hreflang="${edition.language}" href="${origin}${edition.url}">\n`).join('');
   const math = post.body.includes('katex');
   return `<!doctype html>
 <html lang="${post.language}">
@@ -145,8 +156,8 @@ function page(post) {
   <meta name="description" content="${escape(post.description)}">
   <title>${escape(post.title)} · ACCIO</title>
   <link rel="canonical" href="${origin}${post.url}">
-${post.alternate ? `  <link rel="alternate" hreflang="${inChinese ? 'en' : 'zh-CN'}" href="${origin}${post.alternate}">\n` : ''}  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-${math ? '  <link rel="stylesheet" href="/assets/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/assets/blog.css?v=wiki-layout">
+${alternateLinks}  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+${math ? '  <link rel="stylesheet" href="/assets/katex.min.css">\n' : ''}  <link rel="stylesheet" href="/assets/blog.css?v=article-editions">
   <script>try { if (localStorage.getItem('notes-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 </head>
 <body>
@@ -163,7 +174,7 @@ ${math ? '  <link rel="stylesheet" href="/assets/katex.min.css">\n' : ''}  <link
       <details class="mobile-collections"><summary>Collections</summary>${collectionLinks}</details>
       <article class="blog-article" id="notes" tabindex="-1">
         <h1>${escape(post.title)}</h1>
-        <details class="mobile-chapters"><summary>${contents}</summary>${chapterLinks}</details>
+${editionNavigation(editions, post)}        <details class="mobile-chapters"><summary>${contents}</summary>${chapterLinks}</details>
 ${post.body.trim()}
 ${post.attachment ? `        <p><a href="${post.attachment}" download>Download PDF</a></p>\n` : ''}      </article>
     </main>
@@ -174,11 +185,13 @@ ${post.attachment ? `        <p><a href="${post.attachment}" download>Download P
 `;
 }
 
-const posts = collections.flatMap(collection => collection.posts);
-posts.forEach(prepare);
-for (const post of posts) {
-  fs.writeFileSync(path.join(root, post.output), page(post));
-  console.log(`${post.url} (${post.chapters.length} chapters)`);
+const articles = collections.flatMap(collection => collection.articles);
+articles.flatMap(article => article.editions).forEach(prepare);
+for (const { editions } of articles) {
+  for (const post of editions) {
+    fs.writeFileSync(path.join(root, post.output), page(post, editions));
+    console.log(`${post.url} (${post.chapters.length} chapters)`);
+  }
 }
 
 const alias = `<!doctype html>
