@@ -21,25 +21,27 @@ const chinese = {
   description: '价值函数、动作价值与策略的训练方法。',
   language: 'zh-CN',
 };
-const reading = {
-  url: '/blog/day1/',
-  output: 'blog/day1/index.html',
-  source: 'blog/day1/README.md',
-  description: 'An English reading on how political boundaries shape access to science and technology.',
-  language: 'en',
-  firstSection: '## Original text',
-  preserveUnderlines: true,
-  headings: [
-    ['reading', 'Original Text'],
-    ['vocabulary', 'Vocabulary'],
-    ['connected-speech', 'Connected Speech'],
-    ['read-aloud', 'Reading-marked Version'],
-  ],
-  attachment: '/english/day1.pdf',
-};
+const readingHeadings = [
+  ['reading', 'Original Text'],
+  ['vocabulary', 'Vocabulary'],
+  ['connected-speech', 'Connected Speech'],
+  ['read-aloud', 'Reading-marked Version'],
+];
+const readings = [1, 2, 3, 4, 7, 8, 10].map(day => {
+  const folder = `blog/day${day}/`;
+  return {
+    url: `/${folder}`,
+    output: `${folder}index.html`,
+    source: `${folder}README.md`,
+    language: 'en',
+    firstSection: /^## Original Text\b/im,
+    preserveUnderlines: true,
+    headings: readingHeadings,
+  };
+});
 const collections = [
-  { title: 'Daily English Reading', articles: [{ editions: [reading] }] },
   { title: 'Fundamentals', articles: [{ editions: [english, chinese] }] },
+  { title: 'Daily English Reading', articles: readings.map(reading => ({ editions: [reading] })) },
 ];
 const languageNames = { en: 'English', 'zh-CN': '中文' };
 
@@ -60,7 +62,7 @@ function prepare(post) {
   if (!heading) throw new Error(`Missing article title: ${post.source}`);
   post.title = heading[1];
 
-  const start = post.firstSection ? source.indexOf(post.firstSection) : heading[0].length;
+  const start = post.firstSection ? source.search(post.firstSection) : heading[0].length;
   if (start < 0) throw new Error(`Missing section ${post.firstSection} in ${post.source}`);
   const body = source.slice(start)
     .replace(/^```math\n([\s\S]+?)^```$/gm, (_, equation) => `$$\n${equation}$$`)
@@ -73,9 +75,10 @@ function prepare(post) {
   let childCount = 0;
   for (const [index, token] of tokens.entries()) {
     if (token.type !== 'heading_open' || !['h2', 'h3'].includes(token.tag)) continue;
+    if (post.headings && token.tag !== 'h2') continue;
     const content = tokens[index + 1];
     const headingText = content.content;
-    const custom = post.headings?.[count];
+    const custom = token.tag === 'h2' ? post.headings?.[chapters.length] : undefined;
     const title = custom?.[1] ?? headingText;
     if (custom) {
       content.content = title;
@@ -103,6 +106,9 @@ function prepare(post) {
     count++;
   }
 
+  if (post.headings && chapters.length !== post.headings.length) {
+    throw new Error(`Expected ${post.headings.length} sections in ${post.source}, found ${chapters.length}`);
+  }
   post.chapters = chapters;
   post.body = md.renderer.render(tokens, md.options, {});
   if (post.preserveUnderlines) {
@@ -153,7 +159,7 @@ function page(post, editions) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="${escape(post.description)}">
+  <meta name="description" content="${escape(post.description ?? post.title)}">
   <title>${escape(post.title)} · ACCIO</title>
   <link rel="canonical" href="${origin}${post.url}">
 ${alternateLinks}  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -184,7 +190,7 @@ ${math ? '  <link rel="stylesheet" href="/assets/katex.min.css">\n' : ''}  <link
         <h1>${escape(post.title)}</h1>
 ${editionNavigation(editions, post)}        <details class="mobile-chapters"><summary>${contents}</summary>${chapterLinks}</details>
 ${post.body.trim()}
-${post.attachment ? `        <p><a href="${post.attachment}" download>Download PDF</a></p>\n` : ''}      </article>
+      </article>
     </main>
     <aside class="chapter-sidebar">${chapterLinks}</aside>
   </div>
@@ -194,7 +200,8 @@ ${post.attachment ? `        <p><a href="${post.attachment}" download>Download P
 }
 
 const articles = collections.flatMap(collection => collection.articles);
-articles.flatMap(article => article.editions).forEach(prepare);
+const editions = articles.flatMap(article => article.editions);
+editions.forEach(prepare);
 for (const { editions } of articles) {
   for (const post of editions) {
     fs.writeFileSync(path.join(root, post.output), page(post, editions));
@@ -218,3 +225,11 @@ const alias = `<!doctype html>
 for (const file of ['blog/en/index.html', 'blog/en/reinforcement-learning.html']) {
   fs.writeFileSync(path.join(root, file), alias);
 }
+
+const routes = ['/', '/research/', ...editions.map(post => post.url)];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${routes.map(route => `  <url><loc>${origin}${route}</loc></url>`).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(root, 'sitemap.xml'), sitemap);

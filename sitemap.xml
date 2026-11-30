@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lomuspg.github.io/</loc></url>
+  <url><loc>https://lomuspg.github.io/research/</loc></url>
   <url><loc>https://lomuspg.github.io/blog/</loc></url>
   <url><loc>https://lomuspg.github.io/reinforcement-learning.html</loc></url>
-  <url><loc>https://lomuspg.github.io/research/</loc></url>
   <url><loc>https://lomuspg.github.io/blog/day1/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day2/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day3/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day4/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day7/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day8/</loc></url>
+  <url><loc>https://lomuspg.github.io/blog/day10/</loc></url>
 </urlset>
