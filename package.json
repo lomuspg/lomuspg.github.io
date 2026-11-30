@@ -1,0 +1,12 @@
+{
+  "name": "accio-blog",
+  "private": true,
+  "scripts": {
+    "build:blog": "node scripts/build-blog.cjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "markdown-it-texmath": "^1.0.0"
+  }
+}
